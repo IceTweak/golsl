@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+
+jobs:
+  native:
+    name: Native tests (${{ matrix.os }}, ${{ matrix.go || 'go.mod minimum' }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        go: ['', stable]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          go-version-file: ${{ matrix.go == '' && 'go.mod' || '' }}
+          check-latest: true
+          cache: false
+      - name: Check Go formatting
+        shell: bash
+        run: |
+          unformatted=$(git ls-files -z '*.go' ':!vendor/**' | xargs -0 gofmt -l)
+          if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+      - name: Bootstrap liblsl
+        run: ./scripts/bootstrap-liblsl.sh
+      - name: Vet and test Go packages against liblsl
+        run: |
+          ./scripts/go.sh vet -tags=integration ./...
+          ./scripts/go.sh test -race -shuffle=on -count=1 -tags=integration ./...
+      - name: Run demo WebSocket smoke test
+        run: |
+          mkdir -p .deps/ci-bin
+          ./scripts/go.sh build -race -o .deps/ci-bin/golsl ./cmd/golsl
+          ./scripts/go.sh run -race ./cmd/smoke -demo .deps/ci-bin/golsl -timeout 30s
+
+  vendor:
+    name: Go module and vendor consistency
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: |
+          ./scripts/go.sh mod tidy -diff
+          ./scripts/go.sh mod verify
+          ./scripts/go.sh mod vendor -o .deps/vendor-check
+          diff -ru vendor .deps/vendor-check
+
+  workflows:
+    name: Validate GitHub Actions workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and run actionlint
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --retry 2 --max-time 120 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            -o "$archive"
+          printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$archive" \
+            | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
