@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>EEG Monitor · golsl</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>EEG Monitor</h1><p id="source">Waiting for an LSL stream</p></div>
+      <p id="status" role="status" data-state="waiting">Connecting</p>
+    </header>
+    <dl class="summary">
+      <div><dt>Sample rate</dt><dd id="rate">—</dd></div>
+      <div><dt>Samples in window</dt><dd id="count">—</dd></div>
+      <div><dt>Window</dt><dd id="window">—</dd></div>
+    </dl>
+    <section aria-labelledby="wave-title">
+      <div class="section-head"><h2 id="wave-title">Waveforms</h2><span id="time-axis">Time relative to latest sample</span></div>
+      <p class="empty" id="waiting">Waveforms appear when samples arrive.</p>
+      <div id="traces"></div>
+    </section>
+    <section aria-labelledby="stats-title">
+      <div class="section-head"><h2 id="stats-title">Channel statistics</h2></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Channel statistics table">
+        <table>
+          <thead><tr><th scope="col">Channel</th><th scope="col">Unit</th><th scope="col">Mean</th><th scope="col">RMS</th><th scope="col">Std</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Peak–peak</th></tr></thead>
+          <tbody id="statistics"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>golsl · Research and development monitor</footer>
+  </main>
+</body>
+</html>
