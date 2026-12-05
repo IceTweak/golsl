@@ -1,0 +1,26 @@
+Third-party notices for golsl
+
+Go code vendored in this repository
+
+- Gorilla WebSocket (github.com/gorilla/websocket) is licensed under the
+  BSD 2-Clause License. Its copyright, license text, and author notices
+  are retained in vendor/github.com/gorilla/websocket/.
+- Go Networking (golang.org/x/net) is licensed under the BSD 3-Clause
+  License. Its copyright, license, and patent notice are retained in
+  vendor/golang.org/x/net/.
+
+Native dependency downloaded separately
+
+The bootstrap script downloads the official liblsl 1.17.7 release assets
+into .deps/. The framework, shared libraries, and native headers are
+outside this repository's Go vendor tree.
+
+liblsl is Copyright (C) 2012 Christian A. Kothe and is licensed under MIT.
+Its upstream license also identifies pugixml (MIT, Copyright (C) 2006-2018
+Arseny Kapoulkine), Boost (Boost Software License 1.0), Loguru (public domain),
+and Catch2 (Boost Software License 1.0).
+
+liblsl license and upstream notices:
+https://raw.githubusercontent.com/sccn/liblsl/v1.17.7/LICENSE
+Boost Software License 1.0:
+https://www.boost.org/LICENSE_1_0.txt
