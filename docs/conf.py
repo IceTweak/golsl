@@ -16,6 +16,7 @@ root_doc = f"{language}/index"
 
 extensions = ["myst_parser"]
 exclude_patterns = [
+    "releases/**",
     "_build",
     "_templates",
     "publishing.md",

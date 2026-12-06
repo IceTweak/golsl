@@ -2,17 +2,18 @@ name: Go vulnerability scan
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'releases/**']
   pull_request:
   schedule:
     - cron: '43 4 * * 2'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: govulncheck-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

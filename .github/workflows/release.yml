@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag-object: ${{ steps.policy.outputs.tag-object }}
+      commit: ${{ steps.policy.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify tag and maintenance branch
+        id: policy
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          branch=$(bash scripts/release-policy.sh branch "$TAG")
+          if [[ ! -f "docs/releases/${TAG}.md" ]]; then
+            echo "Missing release notes: docs/releases/${TAG}.md" >&2
+            exit 1
+          fi
+          git fetch --no-tags origin "+refs/heads/$branch:refs/remotes/origin/$branch" "+refs/tags/$TAG:refs/tags/$TAG"
+          tag_object=$(git rev-parse --verify "refs/tags/$TAG")
+          expected=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          commit=$(bash scripts/release-policy.sh verify "$TAG" "$branch" "$tag_object" "$expected")
+          test "$commit" = "$(git rev-parse HEAD)"
+          printf 'commit=%s\ntag-object=%s\n' "$commit" "$tag_object" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  docs:
+    needs: validate
+    uses: ./.github/workflows/docs.yml
+
+  govulncheck:
+    needs: validate
+    uses: ./.github/workflows/govulncheck.yml
+
+  publish:
+    needs: [validate, ci, docs, govulncheck]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+          persist-credentials: false
+      - name: Create source release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TAG_OBJECT: ${{ needs.validate.outputs.tag-object }}
+        run: |
+          current=$(gh api "repos/{owner}/{repo}/git/ref/tags/$TAG" --jq '.object.sha')
+          test "$current" = "$TAG_OBJECT"
+          if gh release view "$TAG" >/dev/null; then
+            echo "Release $TAG already exists" >&2
+            exit 1
+          fi
+          gh release create "$TAG" --verify-tag --draft=false --prerelease=false --notes-file "docs/releases/${TAG}.md"
