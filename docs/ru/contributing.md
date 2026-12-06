@@ -27,10 +27,16 @@ uv pip install --python .deps/docs-venv/bin/python -r docs/requirements.txt
 .deps/docs-venv/bin/python docs/build.py --all --strict
 ```
 
-Откройте `docs/_build/<язык>/index.html` для каждого языка. Read the Docs собирает эти исходники в трёх связанных проектах. Порядок настройки и проверки размещения приведён в [руководстве по публикации](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md).
+Откройте `docs/_build/<язык>/index.html` для каждого языка. Английская документация опубликована на Read the Docs. Публикация русского и китайского переводов ещё ожидается. Порядок настройки и проверки размещения приведён в [руководстве по публикации](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md).
 
 Для размещения импортируйте один и тот же репозиторий GitHub в три проекта Read the Docs. Выберите английский, русский и упрощённый китайский языки. Добавьте русский и китайский проекты в **Translations** английского проекта. Read the Docs передаёт код `en`, `ru` или `zh-cn` через `READTHEDOCS_LANGUAGE`. Все проекты используют общий `.readthedocs.yaml`. После обновления основной ветки проверьте все три сборки и переключатель языков.
 
 ## Экосистема LSL
 
 [pylsl](https://github.com/labstreaminglayer/pylsl) позволяет принимать и публиковать потоки из Python. [LabRecorder](https://github.com/labstreaminglayer/App-LabRecorder) записывает выбранные потоки в [XDF](https://github.com/sccn/xdf/wiki/Specifications). См. [каталог устройств LSL](https://labstreaminglayer.readthedocs.io/info/supported_devices.html) и [заголовки C API liblsl](https://github.com/sccn/liblsl/tree/v1.17.7/include). В репозитории сохранены [первоначальные материалы](https://github.com/IceTweak/golsl/blob/main/docs/research.md) и [журнал проверок](https://github.com/IceTweak/golsl/blob/main/docs/testing.md).
+
+## Ветки и теги выпусков
+
+Ветка `main` соответствует текущей стабильной минорной версии. Разрабатывайте следующие минорные версии в `next/*`, а исправления для выпущенных версий готовьте в `releases/MAJOR.MINOR`. Для изменений в `main` и `releases/*` обязательны PR и успешные проверки CI. Единственный сопровождающий может принять PR без одобрения рецензента. Принудительная отправка изменений и удаление этих веток запрещены.
+
+Переносите исправления в каждую затронутую ветку сопровождения отдельным PR со ссылкой на исходное исправление. Помечайте проверенный коммит ветки сопровождения неизменяемым тегом `vMAJOR.MINOR.PATCH`. Не перезаписывайте и не удаляйте тег выпуска. Для исправлений выпускайте новую патч-версию.
