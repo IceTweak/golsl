@@ -27,10 +27,16 @@ uv pip install --python .deps/docs-venv/bin/python -r docs/requirements.txt
 .deps/docs-venv/bin/python docs/build.py --all --strict
 ```
 
-分别打开三种语言的 `docs/_build/<语言>/index.html`。Read the Docs 通过三个关联项目构建同一仓库中的文档，项目配置和部署检查见[发布手册](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md)。
+分别打开三种语言的 `docs/_build/<语言>/index.html`。英文文档已在 Read the Docs 发布，俄语和简体中文译本尚待发布。项目配置和部署检查见[发布手册](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md)。
 
 部署时，将同一 GitHub 仓库导入 Read the Docs 的三个项目，分别设置为英语、俄语和简体中文。然后在英语项目的 **Translations** 设置中添加俄语和简体中文项目。Read the Docs 通过 `READTHEDOCS_LANGUAGE` 提供 `en`、`ru` 或 `zh-cn`。各项目共用同一份 `.readthedocs.yaml`。更新默认分支后，请检查三个项目的构建和语言切换。
 
 ## LSL 生态
 
 [pylsl](https://github.com/labstreaminglayer/pylsl) 提供 Python 下的流收发接口。[LabRecorder](https://github.com/labstreaminglayer/App-LabRecorder) 可将所选输出端的数据记录为 [XDF](https://github.com/sccn/xdf/wiki/Specifications)。硬件发布端可查阅 [LSL 支持的设备](https://labstreaminglayer.readthedocs.io/info/supported_devices.html)，原生 API 可查阅 [liblsl C 头文件](https://github.com/sccn/liblsl/tree/v1.17.7/include)。仓库保留了[早期调研](https://github.com/IceTweak/golsl/blob/main/docs/research.md)和[测试记录](https://github.com/IceTweak/golsl/blob/main/docs/testing.md)。
+
+## 发布分支与标签
+
+`main` 跟踪当前稳定的次版本。在 `next/*` 上开发后续次版本，在 `releases/MAJOR.MINOR` 上维护对应版本。对 `main` 和 `releases/*` 的更改必须通过 PR 合入，并通过必需的 CI 检查。项目只有一位维护者，无需他人批准即可合并。禁止强制推送或删除这些分支。
+
+为每个受影响的维护分支单独提交补丁 PR，并附上原修复的链接。在维护分支已通过检查的提交上创建不可变的 `vMAJOR.MINOR.PATCH` 标签。禁止覆盖或删除发布标签。修正已发布版本时应递增补丁版本号。

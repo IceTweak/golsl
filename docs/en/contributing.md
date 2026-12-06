@@ -27,10 +27,16 @@ uv pip install --python .deps/docs-venv/bin/python -r docs/requirements.txt
 .deps/docs-venv/bin/python docs/build.py --all --strict
 ```
 
-Open `docs/_build/<language>/index.html` for each language. Read the Docs builds the same sources in three translation projects. Follow the [publishing runbook](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md) for project setup and deployment checks.
+Open `docs/_build/<language>/index.html` for each language. English documentation is published on Read the Docs. Russian and Simplified Chinese publication is pending. Follow the [publishing runbook](https://github.com/IceTweak/golsl/blob/main/docs/publishing.md) for project setup and deployment checks.
 
 To deploy, import the same GitHub repository into three Read the Docs projects. Set the languages to English, Russian, and Simplified Chinese, then add the latter two to the English project's **Translations** settings. Read the Docs supplies `READTHEDOCS_LANGUAGE` as `en`, `ru`, or `zh-cn`. Each project builds the same `.readthedocs.yaml`. Verify all three built versions and the language switcher after updating the default branch.
 
 ## LSL ecosystem
 
 [pylsl](https://github.com/labstreaminglayer/pylsl) can publish or receive streams from Python. [LabRecorder](https://github.com/labstreaminglayer/App-LabRecorder) records selected outlets to [XDF](https://github.com/sccn/xdf/wiki/Specifications). See upstream's [supported devices](https://labstreaminglayer.readthedocs.io/info/supported_devices.html) for hardware publishers and [liblsl C headers](https://github.com/sccn/liblsl/tree/v1.17.7/include) for native APIs. The repository keeps its [initial research](https://github.com/IceTweak/golsl/blob/main/docs/research.md) and [test evidence](https://github.com/IceTweak/golsl/blob/main/docs/testing.md) as historical notes.
+
+## Release branches and tags
+
+`main` tracks the current stable minor. Use `next/*` for future minor development and `releases/MAJOR.MINOR` for maintenance. Changes to `main` and `releases/*` require a PR and passing CI. The sole maintainer may merge with zero required approvals. Force pushes and branch deletion are prohibited on these branches.
+
+Backport applicable fixes by PR to each affected maintenance line and reference the original fix. Tag the tested maintenance commit with an immutable `vMAJOR.MINOR.PATCH` tag. Never overwrite or delete a release tag. Publish corrections as a new patch.
