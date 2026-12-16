@@ -39,6 +39,9 @@ func main() {
 }
 
 func run(ctx context.Context, cfg config, status io.Writer) error {
+	if cfg.mode == "pipeline" {
+		return runPipeline(ctx, cfg, status)
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	selector := cfg.selector

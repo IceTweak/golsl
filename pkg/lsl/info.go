@@ -15,15 +15,24 @@ type Channel struct {
 
 // Info describes an LSL stream. RateHz is zero for irregular streams.
 // UID is assigned by liblsl. Synthetic records the publisher's declaration.
+type FeatureMetadata struct {
+	Schema    string `xml:"schema"`
+	Estimator string `xml:"estimator"`
+	Bands     string `xml:"bands"`
+	Clock     string `xml:"clock"`
+	Window    string `xml:"window"`
+}
+
 type Info struct {
-	Name            string    `xml:"name" json:"name"`
-	Type            string    `xml:"type" json:"type"`
-	SourceID        string    `xml:"source_id" json:"source_id"`
-	UID             string    `xml:"uid" json:"uid"`
-	ChannelCount    int       `xml:"channel_count" json:"channel_count"`
-	RateHz          float64   `xml:"nominal_srate" json:"nominal_rate_hz"`
-	ChannelMetadata []Channel `xml:"desc>channels>channel" json:"channels"`
-	Synthetic       bool      `xml:"-" json:"synthetic"`
+	BCI             *FeatureMetadata `xml:"desc>bci" json:"-"`
+	Name            string           `xml:"name" json:"name"`
+	Type            string           `xml:"type" json:"type"`
+	SourceID        string           `xml:"source_id" json:"source_id"`
+	UID             string           `xml:"uid" json:"uid"`
+	ChannelCount    int              `xml:"channel_count" json:"channel_count"`
+	RateHz          float64          `xml:"nominal_srate" json:"nominal_rate_hz"`
+	ChannelMetadata []Channel        `xml:"desc>channels>channel" json:"channels"`
+	Synthetic       bool             `xml:"-" json:"synthetic"`
 }
 
 // ParseInfo decodes a liblsl stream-info XML document and fills missing channel labels.
