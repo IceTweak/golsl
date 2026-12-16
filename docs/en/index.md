@@ -10,6 +10,7 @@ Start with [installation](install.md) and the [quickstart](quickstart.md). Use t
 install
 quickstart
 configuration
+bci-pipeline
 architecture
 api
 protocol

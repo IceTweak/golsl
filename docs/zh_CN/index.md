@@ -10,6 +10,7 @@ golsl 是用 Go 编写的 [Lab Streaming Layer](https://labstreaminglayer.readth
 install
 quickstart
 configuration
+bci-pipeline
 architecture
 api
 protocol
