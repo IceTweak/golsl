@@ -25,6 +25,8 @@ Open [EEG Monitor](http://127.0.0.1:8080/). By default, the demo sends eight syn
 
 ## Library and documentation
 
+An opt-in experimental `pipeline` mode publishes alpha/beta powers over LSL and has no HTTP server or feature UI. The BCI API and feature schema may change. [Pipeline guide](docs/en/bci-pipeline.md) · [Source-only v0.1.0 release notes](docs/releases/v0.1.0.md)
+
 Import `github.com/IceTweak/golsl/pkg/lsl` in a cgo-enabled Go module. Use `lsl.NewOutlet` and `Outlet.Push` to publish, or `lsl.Connect` and `Inlet.Pull` to receive. Close the returned handles after use. [Go API and runnable example](docs/en/api.md)
 
 [Documentation](docs/en/index.md) · [CLI flags](docs/en/configuration.md) · [HTTP and WebSocket protocol](docs/en/protocol.md) · [Testing](docs/en/contributing.md) · [Read the Docs publishing](docs/publishing.md)

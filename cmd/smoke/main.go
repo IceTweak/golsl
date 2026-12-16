@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -20,11 +22,22 @@ import (
 func main() {
 	base := flag.String("url", "http://127.0.0.1:8080", "Existing bridge base URL")
 	demo := flag.String("demo", "", "Launch this golsl binary in demo mode and verify its shutdown")
+	features := flag.String("features", "", "Launch this golsl binary in pipeline mode and verify real LSL features and shutdown")
 	timeout := flag.Duration("timeout", 15*time.Second, "Startup and rollover deadline")
 	flag.Parse()
-	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+	parent, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSignals()
+	ctx, cancel := context.WithTimeout(parent, *timeout)
 	defer cancel()
-	if err := run(ctx, *base, *demo); err != nil {
+	var err error
+	if *features != "" && *demo != "" {
+		err = fmt.Errorf("-features and -demo are mutually exclusive")
+	} else if *features != "" {
+		err = runFeatures(ctx, *features)
+	} else {
+		err = run(ctx, *base, *demo)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "smoke:", err)
 		os.Exit(1)
 	}

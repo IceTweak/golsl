@@ -59,6 +59,14 @@ func NewOutlet(info Info) (*Outlet, error) {
 			return nil, err
 		}
 	}
+	if info.BCI != nil {
+		node := appendNode(desc, "bci")
+		for _, field := range []struct{ key, value string }{{"schema", info.BCI.Schema}, {"estimator", info.BCI.Estimator}, {"bands", info.BCI.Bands}, {"clock", info.BCI.Clock}, {"window", info.BCI.Window}} {
+			if err := appendValue(node, field.key, field.value); err != nil {
+				return nil, err
+			}
+		}
+	}
 	out := C.lsl_create_outlet(handle, 0, 2)
 	if out == nil {
 		return nil, fmt.Errorf("liblsl create outlet failed")

@@ -25,6 +25,8 @@ mkdir -p bin
 
 ## 库与文档
 
+实验性 `pipeline` 模式需显式启用，通过 LSL 发布 alpha/beta 功率，不提供 HTTP 服务或特征界面。BCI API 和特征格式可能变化。[Pipeline 指南](docs/zh_CN/bci-pipeline.md) · [仅源码 v0.1.0 发布说明](docs/releases/v0.1.0.md)
+
 在启用了 cgo 的 Go 模块中导入 `github.com/IceTweak/golsl/pkg/lsl`。使用 `lsl.NewOutlet` 和 `Outlet.Push` 发布采样，使用 `lsl.Connect` 和 `Inlet.Pull` 接收采样。用完后关闭返回的句柄。[Go API 和可运行示例](docs/zh_CN/api.md)
 
 [文档](docs/zh_CN/index.md) · [命令行选项](docs/zh_CN/configuration.md) · [HTTP 与 WebSocket 协议](docs/zh_CN/protocol.md) · [测试](docs/zh_CN/contributing.md) · [Read the Docs 发布](docs/publishing.md)

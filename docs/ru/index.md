@@ -10,6 +10,7 @@ golsl — монитор числовых потоков [Lab Streaming Layer](h
 install
 quickstart
 configuration
+bci-pipeline
 architecture
 api
 protocol
