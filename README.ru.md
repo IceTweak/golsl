@@ -25,6 +25,8 @@ mkdir -p bin
 
 ## Библиотека и документация
 
+Экспериментальный режим `pipeline` включается явно и публикует мощности альфа/бета по LSL, без HTTP-сервера и интерфейса признаков. BCI API и схема признаков могут измениться. [Руководство по pipeline](docs/ru/bci-pipeline.md) · [Материалы source-only v0.1.0](docs/releases/v0.1.0.md)
+
 Импортируйте `github.com/IceTweak/golsl/pkg/lsl` в Go-модуле с включённым cgo. Для публикации используйте `lsl.NewOutlet` и `Outlet.Push`, для приёма — `lsl.Connect` и `Inlet.Pull`. По окончании закройте полученные дескрипторы. [Go API и запускаемый пример](docs/ru/api.md)
 
 [Документация](docs/ru/index.md) · [Флаги](docs/ru/configuration.md) · [Протокол HTTP и WebSocket](docs/ru/protocol.md) · [Проверки](docs/ru/contributing.md) · [Публикация в Read the Docs](docs/publishing.md)

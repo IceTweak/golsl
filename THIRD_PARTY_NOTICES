@@ -9,6 +9,10 @@ Go code vendored in this repository
   License. Its copyright, license, and patent notice are retained in
   vendor/golang.org/x/net/.
 
+- Gonum (gonum.org/v1/gonum v0.16.0), including FFTPACK-derived
+  Fourier routines, is licensed under BSD 3-Clause. Copyright and license
+  notices are retained in vendor/gonum.org/v1/gonum/.
+
 Native dependency downloaded separately
 
 The bootstrap script downloads the official liblsl 1.17.7 release assets
